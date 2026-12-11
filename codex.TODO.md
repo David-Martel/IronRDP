@@ -10,6 +10,9 @@ product contract. Priorities below are ordered for:
 - GPU/render, multitransport, and reconnect quality ahead of gateway work
 - measured reliability/performance wins before speculative feature breadth
 
+Host addresses in the dated records below were replaced by host aliases and
+`<placeholder>` names on 2026-12-10; the real values live in local fleet config.
+
 ## Current product contract
 
 - Fork owner: `David-Martel`
@@ -244,7 +247,7 @@ Status: done. The suite now:
 - uses cadence comparison and immediate-draw pressure instead of a blunt 16 ms threshold alone
 
 36. The Hyper-V lab now has a stable default guest workload path: direct WinRM-backed file creation inside the guest user profile replaces the older Notepad/session-`0` fallback contract for baseline suite runs.
-Refs: `scripts/windows/Invoke-HyperVE2ESuite.ps1`, WinRM probes against `172.23.187.173`, local Hyper-V suite logs under `%TEMP%\\ironrdp-hyperv-suite-*`.
+Refs: `scripts/windows/Invoke-HyperVE2ESuite.ps1`, WinRM probes against the Hyper-V lab guest (`<hyperv-guest>`), local Hyper-V suite logs under `%TEMP%\\ironrdp-hyperv-suite-*`.
 Status: done and revalidated. Current implications:
 - baseline and resize scenarios can prove guest-side activity without relying on GUI application launch
 - suite summaries now expose `remote-file-write` as a first-class workload stage and `winrm-file-write` as the launch mode
@@ -356,7 +359,7 @@ Gates: clippy clean; `cargo test --workspace` 1370 passed/3 ignored;
 chore/tech worktree). Built `--no-default-features --features rustls,egfx` (no
 openh264 → AVC caps filtered → GRD falls back to RemoteFX Progressive, exercising
 the `progressive_framebuffers` dirty-rect crop path), connected to asuspro13
-`100.64.0.3:3389 -u damartel --egfx` with `IRONRDP_EGFX_DUMP` set. Result:
+`<asuspro13-tailnet>:3389 -u damartel --egfx` with `IRONRDP_EGFX_DUMP` set. Result:
 "EGFX capabilities confirmed" + "First frame presented 1920x1080", no ERROR-level
 lines, no RFX decode failures. The dumped framebuffer is exactly 8,294,400 bytes
 (1920x1080x4 RGBA, `.dims` = 1920x1080) and, converted to PNG, shows a fully
@@ -402,7 +405,7 @@ Fix (committed):
    dead-ending the handover.
 
 RENDER VERIFIED (built with `--features openh264`): connecting
-`100.64.0.3:3389 -u damartel --egfx` completes the GRD 46.3 handover and renders
+`<asuspro13-tailnet>:3389 -u damartel --egfx` completes the GRD 46.3 handover and renders
 a full 1920x1080 desktop on the first try. `IRONRDP_EGFX_DUMP` produced an
 8,294,400-byte (1920x1080x4) frame; converted to PNG and visually confirmed as
 the Ubuntu GDM greeter (clock "Jul 4 19:49", "David Martel" login field, "Not
@@ -1277,7 +1280,7 @@ Status: partially done (commit "feat(session): handle RDP Server Redirection
 PDU (GRD 46 handover)").
 What was found: GRD 46's *system* daemon authenticates the initial connection
 (NLA/CredSSP, damartel PAM password, from Windows Credential Manager
-`TERMSRV/100.64.0.3`), reaches finalization, then sends a Standard RDP Server
+`TERMSRV/<asuspro13-tailnet>`), reaches finalization, then sends a Standard RDP Server
 Redirection PDU (`PDUTYPE_SERVER_REDIR_PKT`=0xA, [MS-RDPBCGR] 2.2.13.1.1) to
 hand the client over to the spawned user session. Journal: `[RDP] Sending
 server redirection` / `[DaemonSystem] ... handover`. GRD's RedirFlags =
@@ -1323,7 +1326,7 @@ client bug.
 VISIBLE PIXELS — DONE (2026-07-04). GRD sends graphics via the RemoteFX
 **Progressive** codec inside RDPGFX_WIRE_TO_SURFACE_PDU_2. `WireToSurface2` is
 now decoded and composited, and a full 1920x1080 desktop renders from live
-GRD 46.3 (100.64.0.3).
+GRD 46.3 (asuspro13).
 
 PORTED (not reimplemented) from upstream — the fork was 139 commits behind and
 upstream already had this exact capability. Straight file adds + module

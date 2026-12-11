@@ -48,7 +48,7 @@ currently higher priority.
 
 ## External integration assumptions
 
-- The local UniFi UDMPRO at `192.168.1.1` can plausibly serve as a RADIUS
+- The local UniFi UDMPRO (host alias `udmpro`) can plausibly serve as a RADIUS
   backend for gateway user authentication.
 - Public gateway exposure can use the existing DDNS/public IP plus a valid
   Cloudflare-provisioned certificate.
@@ -85,7 +85,7 @@ Host connector/agent
 - [x] Reuse `ironrdp-rdcleanpath` as the first gateway protocol.
       Done: `ironrdp-rdcleanpath` is a dependency and re-exported from `lib.rs`.
 - [ ] Implement gateway-side TLS termination on `443`.
-- [ ] Implement RADIUS client auth against `192.168.1.1`.
+- [ ] Implement RADIUS client auth against the UDMPRO (`udmpro`).
 - [ ] Define local authorization policy:
       user/group -> allowed hosts.
 - [ ] Issue short-lived internal session tokens after successful auth.
@@ -113,7 +113,7 @@ Host connector/agent
 - [x] RDCleanPath request parsing and response generation.
       Done: integrated into GatewayListener accept loop.
 - [ ] RADIUS auth implementation.
-      Add `radius-client` crate dependency. Target UDMPRO at `192.168.1.1`.
+      Add `radius-client` crate dependency. Target the UDMPRO (host alias `udmpro`).
       Implement `GatewayAuthenticator` trait for RADIUS Access-Request/Accept/Reject.
 - [x] Local static policy file.
       Done: `StaticFilePolicy` in static_policy.rs with TOML-based rules,
