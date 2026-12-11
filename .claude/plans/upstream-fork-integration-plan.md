@@ -274,7 +274,7 @@ authenticating standalone Windows hosts without domain membership.
 **Work:**
 - Add `radius-client` crate dependency to `ironrdp-gateway`
 - Implement `GatewayAuthenticator` for RADIUS using Access-Request/Accept/Reject
-- Configure against `192.168.1.1` (local UDMPRO)
+- Configure against the local UDMPRO (host alias `udmpro`)
 - Add RADIUS accounting (start/stop/interim-update) for audit trail
 
 **Depends on:** Phase 3A (CredentialValidator for TLS-mode auth bridging)

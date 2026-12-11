@@ -1,11 +1,12 @@
 # IronRDP interop with gnome-remote-desktop (GRD) 46 — NLA + Graphics Pipeline
 
-Status: draft note (evidence-based). Not a PR.
+Status: draft note (evidence-based). Not a PR. Host addresses were replaced by
+host aliases and `<placeholder>` names on 2026-12-10.
 
 ## Problem this solves
 
 `gnome-remote-desktop` (GRD) 46.x on Ubuntu 24.04 (host `asuspro13`, tailnet
-`100.64.0.3:3389`, NLA required) rejects **every FreeRDP-based Windows client**
+`<asuspro13-tailnet>:3389`, NLA required) rejects **every FreeRDP-based Windows client**
 during CredSSP with a server-side:
 
 ```
