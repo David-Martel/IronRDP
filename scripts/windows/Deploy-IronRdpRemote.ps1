@@ -23,6 +23,8 @@
     172.23.187.173).
 .PARAMETER RemoteUser
     SSH username on the remote host.  Defaults to the current $env:USERNAME.
+.PARAMETER SshPort
+    TCP port for all SSH commands and the SCP transfer. Defaults to 22.
 .PARAMETER SshKeyPath
     Path to the PEM/OpenSSH private key used for the deployment. The script
     disables ssh-agent and all password or keyboard-interactive fallback.
@@ -111,7 +113,10 @@ param(
 
     [switch]$Force,
 
-    [switch]$ValidateSshConfigurationOnly
+    [switch]$ValidateSshConfigurationOnly,
+
+    [ValidateRange(1, 65535)]
+    [int]$SshPort = 22
 )
 
 Set-StrictMode -Version Latest
@@ -134,6 +139,7 @@ function Write-StepOk {
 function Build-SshArgs {
     return @(
         '-F', 'none',
+        '-o', "Port=$SshPort",
         '-i', $script:resolvedSshKeyPath,
         '-o', 'BatchMode=yes',
         '-o', 'StrictHostKeyChecking=yes',
@@ -168,6 +174,7 @@ function Assert-SshSecurityPolicy {
     }
 
     $expected = @{
+        port = "$SshPort"
         batchmode = 'yes'
         stricthostkeychecking = 'true'
         hostkeyalias = $HostKeyAlias
@@ -194,6 +201,7 @@ function Assert-SshSecurityPolicy {
             [System.StringComparison]::OrdinalIgnoreCase)) {
         throw "SSH security policy did not retain the pinned known-hosts file: $effectiveKnownHosts"
     }
+    return [int]$settings.port
 }
 
 function Invoke-Ssh {
@@ -320,13 +328,14 @@ if ($LASTEXITCODE -ne 0 -or -not $pinnedKeys) {
     throw "no pinned host key for '$HostKeyAlias' exists in $script:resolvedKnownHostsPath"
 }
 
-Assert-SshSecurityPolicy
+$effectivePort = Assert-SshSecurityPolicy
 Write-StepOk "SSH policy: pinned host '$HostKeyAlias', explicit key only, no agent or password fallback"
 
 if ($ValidateSshConfigurationOnly) {
     [pscustomobject]@{
         validated = $true
         remoteHost = $RemoteHost
+        sshPort = $effectivePort
         hostKeyAlias = $HostKeyAlias
         sshKeyPath = $script:resolvedSshKeyPath
         userKnownHostsFile = $script:resolvedKnownHostsPath
@@ -539,6 +548,7 @@ try {
 
 $deployResult = [pscustomobject]@{
     remoteHost       = $RemoteHost
+    sshPort          = $effectivePort
     remoteUser       = $RemoteUser
     bundlePath       = $resolvedBundle
     bundleFileName   = $bundleFileName
