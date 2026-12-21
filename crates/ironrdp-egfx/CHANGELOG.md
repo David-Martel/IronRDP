@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The `IRONRDP_EGFX_DUMP` screen dump is now compiled in only with the non-default
   `debug-dump` feature. Previously any process environment could make the library
-  write the decoded screen (which can contain credentials) to an arbitrary path.
+  write a decoded screen framebuffer (which can contain credentials) to an arbitrary path.
 
 ### Added
 

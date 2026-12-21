@@ -432,7 +432,7 @@ pub struct GraphicsPipelineClient {
     /// to the path in `IRONRDP_EGFX_DUMP` (raw RGBA) for visual verification.
     ///
     /// Only compiled with the non-default `debug-dump` feature, because the
-    /// dump is the whole decoded screen and may contain credentials.
+    /// dump is a decoded screen framebuffer and may contain credentials.
     #[cfg(feature = "debug-dump")]
     progressive_dump_done: bool,
 }

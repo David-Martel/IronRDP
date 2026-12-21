@@ -164,27 +164,57 @@ fn run_child_with_dump_env(dump_path: &Path) {
     );
 }
 
-/// A fresh, empty directory unique to this process and test.
-fn scratch_dir(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(format!("ironrdp-egfx-dump-{}-{name}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(&dir).expect("create scratch dir");
-    dir
+/// An exclusively created, empty directory that is removed on drop, even when
+/// the test panics.
+///
+/// `create_dir` (not `create_dir_all`) fails if the name already exists, so
+/// this test never reuses or deletes a directory it did not create. The probe
+/// file proves the directory is writable: the dump code ignores write errors, so
+/// without the probe an unwritable directory would make the "no file" test pass
+/// even with the gate removed.
+struct ScratchDir(PathBuf);
+
+impl ScratchDir {
+    fn new(name: &str) -> Self {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("system clock after epoch")
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!("ironrdp-egfx-dump-{}-{nanos}-{name}", std::process::id()));
+        std::fs::create_dir(&dir).expect("create a fresh scratch dir (must not already exist)");
+        let scratch = Self(dir);
+
+        let probe = scratch.0.join("probe");
+        std::fs::write(&probe, b"writable").expect("scratch dir must be writable");
+        assert_eq!(std::fs::read(&probe).expect("read probe back"), b"writable");
+        std::fs::remove_file(&probe).expect("remove probe");
+
+        scratch
+    }
+
+    fn path(&self) -> &Path {
+        &self.0
+    }
+}
+
+impl Drop for ScratchDir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
 }
 
 #[test]
 #[cfg(not(feature = "egfx-debug-dump"))]
 fn env_var_writes_no_file_without_debug_dump_feature() {
-    let dir = scratch_dir("off");
-    let dump = dir.join("screen.rgba");
+    let dir = ScratchDir::new("off");
+    let dump = dir.path().join("screen.rgba");
 
     run_child_with_dump_env(&dump);
 
-    let leftovers: Vec<_> = std::fs::read_dir(&dir)
+    let leftovers: Vec<_> = std::fs::read_dir(dir.path())
         .expect("read scratch dir")
         .map(|e| e.expect("dir entry").path())
         .collect();
-    let _ = std::fs::remove_dir_all(&dir);
     assert!(
         leftovers.is_empty(),
         "IRONRDP_EGFX_DUMP must be ignored without the debug-dump feature, found {leftovers:?}"
@@ -196,14 +226,13 @@ fn env_var_writes_no_file_without_debug_dump_feature() {
 #[test]
 #[cfg(feature = "egfx-debug-dump")]
 fn env_var_writes_screen_with_debug_dump_feature() {
-    let dir = scratch_dir("on");
-    let dump = dir.join("screen.rgba");
+    let dir = ScratchDir::new("on");
+    let dump = dir.path().join("screen.rgba");
 
     run_child_with_dump_env(&dump);
 
     let written = std::fs::read(&dump);
-    let dims = std::fs::read_to_string(dir.join("screen.dims"));
-    let _ = std::fs::remove_dir_all(&dir);
+    let dims = std::fs::read_to_string(dir.path().join("screen.dims"));
     assert_eq!(written.expect("dump file written").len(), 64 * 64 * 4);
     assert_eq!(dims.expect("dims sidecar written"), "64x64");
 }
