@@ -16,6 +16,8 @@ test = false
 # Added here because it includes/link to some files from other crates
 __bench = ["dep:visibility"]
 openh264-bundled = ["ironrdp-egfx/openh264-bundled", "dep:openh264"]
+# Enables the egfx screen-dump diagnostic so its positive control runs.
+egfx-debug-dump = ["ironrdp-egfx/debug-dump"]
 
 [[test]]
 name = "integration_tests_core"

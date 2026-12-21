@@ -28,6 +28,10 @@ openh264 = { version = "0.9", optional = true, default-features = false }
 tracing = { version = "0.1", features = ["log"] }
 
 [features]
+# DIAGNOSTIC ONLY. Lets the client write the whole decoded screen to the path in
+# the `IRONRDP_EGFX_DUMP` environment variable. Screen contents can include
+# credentials, so this is off by default and must not be enabled in release builds.
+debug-dump = []
 openh264 = ["dep:openh264"]
 openh264-bundled = ["openh264", "openh264/source"]
 openh264-libloading = ["openh264", "openh264/libloading"]

@@ -430,6 +430,10 @@ pub struct GraphicsPipelineClient {
     progressive_framebuffers: BTreeMap<u16, Vec<u8>>,
     /// One-shot diagnostic: dump the first composited progressive framebuffer
     /// to the path in `IRONRDP_EGFX_DUMP` (raw RGBA) for visual verification.
+    ///
+    /// Only compiled with the non-default `debug-dump` feature, because the
+    /// dump is the whole decoded screen and may contain credentials.
+    #[cfg(feature = "debug-dump")]
     progressive_dump_done: bool,
 }
 
@@ -453,6 +457,7 @@ impl GraphicsPipelineClient {
             total_frames_decoded: 0,
             progressive: ProgressiveDecoder::new(),
             progressive_framebuffers: BTreeMap::new(),
+            #[cfg(feature = "debug-dump")]
             progressive_dump_done: false,
         }
     }
@@ -1064,6 +1069,11 @@ impl GraphicsPipelineClient {
         // One-shot diagnostic dump for visual verification of the decode. Dumps
         // the FULL accumulated framebuffer (not the cropped region) so it can be
         // diffed against a whole-surface reference.
+        //
+        // SECURITY: the decoded screen can contain credentials, so this code is
+        // compiled out unless the non-default `debug-dump` feature is enabled.
+        // Never enable that feature in a release or shipped build.
+        #[cfg(feature = "debug-dump")]
         if !self.progressive_dump_done
             && let Some(path) = std::env::var_os("IRONRDP_EGFX_DUMP")
         {
