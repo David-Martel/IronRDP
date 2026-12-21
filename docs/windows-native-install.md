@@ -292,6 +292,19 @@ ignores ambient SSH configuration, requires that pinned identity, uses only the
 explicit private key, and disables ssh-agent, password authentication, and
 forwarding before it transfers data or an optional smoke-test credential.
 
+The [deployment script](../scripts/windows/Deploy-IronRdpRemote.ps1) uses
+port 22 by default. If the SSH server listens elsewhere, pass its TCP port
+explicitly, for example `-SshPort 2222`. Use a resolvable hostname or address
+and keep the independently verified `-HostKeyAlias`. Use a distinct alias
+when different ports on the same host represent different servers.
+
+Add `-ValidateSshConfigurationOnly` to the command above to check the local
+files, pin lookup and effective port before deployment. Inspect `sshPort`
+in the result. This check uses `ssh -G` locally and opens no connection.
+The same option list applies to the SCP transfer and all SSH commands.
+The [offline policy tests](../scripts/windows/tests/Deploy-IronRdpRemote.Tests.ps1)
+cover both port selection and invalid input.
+
 ## Uninstall
 
 Portable uninstall:
