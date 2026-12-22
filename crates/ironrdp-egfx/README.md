@@ -19,6 +19,15 @@ Cisco's separate binary-license conditions (documented in THIRD_PARTY_NOTICES).
 
 ### Feature Flags
 
+- **`debug-dump`** -- Diagnostic only, off by default. When enabled, the first
+  RemoteFX Progressive frame the client composites is written, as the full
+  framebuffer of the first updated progressive surface (raw RGBA plus a `.dims`
+  sidecar; on a multi-surface desktop that may cover only part of the screen),
+  to the path named by the
+  `IRONRDP_EGFX_DUMP` environment variable. Screen contents can include
+  credentials, so never enable this in a release or shipped build. Without the
+  feature the code is compiled out and the environment variable has no effect.
+
 - **`openh264-bundled`** -- Compiles OpenH264 from C source at build time
   (requires a C compiler and NASM). Source-compiled binaries do not carry
   H.264 patent coverage from Cisco's MPEG LA license. This is not the

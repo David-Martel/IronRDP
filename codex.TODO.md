@@ -568,7 +568,7 @@ The follow-up designs below are retained for reference; the two banked wins
        `progressive_framebuffers` to app.rs (its reset/delete lifecycle is tied to
        ResetGraphics/DeleteSurface that app.rs cannot see).
     4. Acceptance gate: dump both full-frame (pre) and dirty-rect (post) framebuffers
-       via `IRONRDP_EGFX_DUMP` on the no-openh264 build and diff to PNG — no visual
+       via `IRONRDP_EGFX_DUMP` (needs `--features ironrdp-egfx/debug-dump`) on the no-openh264 build and diff to PNG — no visual
        corruption vs the whole-surface delivery. dtm-work `Image` path stays
        byte-identical by construction, so that banked win is untouchable.
   NOTE: the AVC420 (`WireToSurface1`) path already delivers only `dest_rect`-sized
@@ -1355,6 +1355,11 @@ visually verified as the Ubuntu GDM login screen (clock, user field, Ubuntu
 logo; all RGB channels correct). Subsequent 1-tile incremental frames decoded
 with no CONTEXT block and no errors; session stayed up. Diagnostic dump gated
 behind `IRONRDP_EGFX_DUMP=<path>` (writes raw RGBA + a `.dims` sidecar).
+Since the security fix that gated it, the dump exists only when `ironrdp-egfx` is built with
+the non-default `debug-dump` feature (for example
+`cargo build -p ironrdp-client --features egfx,ironrdp-egfx/debug-dump`); without it the
+variable is ignored. Never ship a build with that feature, because the dump is the whole
+decoded screen.
 Remaining refinement:
 - AVC444 dual-stream decode for WireToSurface1 (re-enable V10.7 vs Windows).
 - FIRST/UPGRADE tiles are ported and available but not yet exercised against a
